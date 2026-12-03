@@ -126,22 +126,6 @@
                    ]
     },
     {
-        "unit":  "50313",
-        "slug":  "2014-utility-53ft-dry-van-plate-50313",
-        "vin":  "1UYVS2533EG766643",
-        "title":  "53\u0027 Dry Van - Plate — Utility",
-        "make":  "Utility",
-        "type":  "Dry Van - Plate",
-        "year":  2014,
-        "length":  "53\u0027",
-        "price":  12500,
-        "suspension":  "Air",
-        "status":  "Available",
-        "photos":  [
-
-                   ]
-    },
-    {
         "unit":  "62314",
         "slug":  "2015-utility-53ft-dry-van-plate-62314",
         "vin":  "1UYVS2532FG088307",
@@ -761,27 +745,6 @@
                    ]
     },
     {
-        "unit":  "504727",
-        "slug":  "2006-wabash-53ft-dry-van-plate-504727",
-        "vin":  "1JJV532W16L014384",
-        "title":  "53\u0027 Dry Van - Plate — Wabash",
-        "make":  "Wabash",
-        "type":  "Dry Van - Plate",
-        "year":  2006,
-        "length":  "53\u0027",
-        "price":  5500,
-        "suspension":  "Spring",
-        "status":  "Sold",
-        "photos":  [
-                       "/assets/photos/504727/1.jpg",
-                       "/assets/photos/504727/2.jpg",
-                       "/assets/photos/504727/3.jpg",
-                       "/assets/photos/504727/4.jpg",
-                       "/assets/photos/504727/5.jpg",
-                       "/assets/photos/504727/6.jpg"
-                   ]
-    },
-    {
         "unit":  "505520",
         "slug":  "2006-wabash-53ft-dry-van-505520",
         "vin":  "1JJV532W16L015177",
@@ -1232,31 +1195,6 @@
                        "/assets/photos/807050/8.jpg",
                        "/assets/photos/807050/9.jpg",
                        "/assets/photos/807050/10.jpg"
-                   ]
-    },
-    {
-        "unit":  "807052",
-        "slug":  "2007-utility-53ft-dry-van-plate-807052",
-        "vin":  "1UYVS25387G194729",
-        "title":  "53\u0027 Dry Van - Plate — Utility",
-        "make":  "Utility",
-        "type":  "Dry Van - Plate",
-        "year":  2007,
-        "length":  "53\u0027",
-        "price":  7500,
-        "suspension":  "Air",
-        "status":  "Sold",
-        "photos":  [
-                       "/assets/photos/807052/1.jpg",
-                       "/assets/photos/807052/2.jpg",
-                       "/assets/photos/807052/3.jpg",
-                       "/assets/photos/807052/4.jpg",
-                       "/assets/photos/807052/5.jpg",
-                       "/assets/photos/807052/6.jpg",
-                       "/assets/photos/807052/7.jpg",
-                       "/assets/photos/807052/8.jpg",
-                       "/assets/photos/807052/9.jpg",
-                       "/assets/photos/807052/10.jpg"
                    ]
     },
     {
@@ -1920,6 +1858,31 @@
                    ]
     },
     {
+        "unit":  "CTLZ533641",
+        "slug":  "2012-hyundai-53ft-dry-van-plate-ctlz533641",
+        "vin":  "3H3V532C8CT186364",
+        "title":  "53\u0027 Dry Van - Plate — Hyundai",
+        "make":  "Hyundai",
+        "type":  "Dry Van - Plate",
+        "year":  2012,
+        "length":  "53\u0027",
+        "price":  10500,
+        "suspension":  "Air",
+        "status":  "Sold",
+        "photos":  [
+                       "/assets/photos/CTLZ533641/1.jpg",
+                       "/assets/photos/CTLZ533641/2.jpg",
+                       "/assets/photos/CTLZ533641/3.jpg",
+                       "/assets/photos/CTLZ533641/4.jpg",
+                       "/assets/photos/CTLZ533641/5.jpg",
+                       "/assets/photos/CTLZ533641/6.jpg",
+                       "/assets/photos/CTLZ533641/7.jpg",
+                       "/assets/photos/CTLZ533641/8.jpg",
+                       "/assets/photos/CTLZ533641/9.jpg",
+                       "/assets/photos/CTLZ533641/10.jpg"
+                   ]
+    },
+    {
         "unit":  "CTLZ533661",
         "slug":  "2012-vanguard-53ft-dry-van-plate-ctlz533661",
         "vin":  "5V8VC532XCM204029",
@@ -2520,6 +2483,35 @@
         "status":  "Sold",
         "photos":  [
 
+                   ]
+    },
+    {
+        "unit":  "PCAZ112269",
+        "slug":  "2007-stoughton-53ft-dry-van-pcaz112269",
+        "vin":  "1DW1A53287B982283",
+        "title":  "53\u0027 Dry Van — Stoughton",
+        "make":  "Stoughton",
+        "type":  "Dry Van",
+        "year":  2007,
+        "length":  "53\u0027",
+        "price":  7000,
+        "suspension":  "Air",
+        "status":  "Sold",
+        "photos":  [
+                       "/assets/photos/PCAZ112269/1.jpg",
+                       "/assets/photos/PCAZ112269/2.jpg",
+                       "/assets/photos/PCAZ112269/3.jpg",
+                       "/assets/photos/PCAZ112269/4.jpg",
+                       "/assets/photos/PCAZ112269/5.jpg",
+                       "/assets/photos/PCAZ112269/6.jpg",
+                       "/assets/photos/PCAZ112269/7.jpg",
+                       "/assets/photos/PCAZ112269/8.jpg",
+                       "/assets/photos/PCAZ112269/9.jpg",
+                       "/assets/photos/PCAZ112269/10.jpg",
+                       "/assets/photos/PCAZ112269/11.jpg",
+                       "/assets/photos/PCAZ112269/12.jpg",
+                       "/assets/photos/PCAZ112269/13.jpg",
+                       "/assets/photos/PCAZ112269/14.jpg"
                    ]
     },
     {

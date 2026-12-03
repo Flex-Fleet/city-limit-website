@@ -1,6 +1,22 @@
-# Only sets where Netlify Functions live — doesn't touch the site's
-# existing build/publish settings (this is a plain static site with no
-# build step, and this file is intentionally kept minimal to avoid
-# changing that).
+# Sets where Netlify Functions live — doesn't touch the site's existing
+# build/publish settings (this is a plain static site with no build step,
+# and this file is intentionally kept minimal to avoid changing that).
 [build]
   functions = "netlify/functions"
+
+# The whole repo folder is published, so these internal folders would
+# otherwise be downloadable by anyone: sync/ holds the inventory sync scripts
+# and notes, netlify/ holds the form function's source (which contains the
+# private Google Apps Script address). Serve the normal 404 page instead.
+# The functions themselves still run at /.netlify/functions/..., unaffected.
+[[redirects]]
+  from = "/sync/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true

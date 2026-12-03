@@ -1,32 +1,49 @@
 ﻿# =========================================================
 # City Limit Auto — Inventory Sync
 #
-# Runs on the office server (10.20.31.50). Logs into the sales
-# system's API, pulls Available inventory, strips it down to only
-# public-safe fields, and writes assets/inventory.json. If this
-# folder is a git repo with a remote configured, it also commits
-# and pushes so the live site (via Netlify/etc. auto-deploy) picks
-# up the change within a minute or two.
+# Logs into the sales system's API, pulls Available inventory,
+# strips it down to only public-safe fields, and writes
+# assets/inventory.json. If this folder is a git repo with a remote
+# configured, it also commits and pushes so the live site (via
+# Netlify auto-deploy) picks up the change within a minute or two.
+#
+# Runs on Windows (PowerShell 5.1, Task Scheduler) or on Linux
+# (PowerShell 7, via server/run-sync.sh). Same script either way.
 #
 # Setup:
 #   1. Copy sync.env.example to sync.env in this same folder and
 #      fill in real credentials. sync.env is gitignored — never
 #      commit it.
 #   2. Test manually:  powershell -File sync-inventory.ps1
-#   3. Schedule it — see README.md for the Task Scheduler command.
+#      (Linux: pwsh -File sync-inventory.ps1)
+#   3. Schedule it — see README.md (Windows) or server/README.md (Linux).
+#
+# Optional settings (sync.env keys / environment variables):
+#   API_BASE               sales system address (default http://10.20.31.50)
+#   PHOTOS_SOURCE_ROOT     folder of staff photos (default: the OneDrive
+#                          folder on the office PC)
+#   CL_ADOPT_EXISTING_PHOTOS=1  first run on a new machine only: trust the
+#                          photos already published in the repo instead of
+#                          re-encoding every one
+#   CL_NO_PUSH=1           write files but don't commit/push (dry run)
 # =========================================================
 
 $ErrorActionPreference = "Stop"
-Add-Type -AssemblyName PresentationCore
+# $IsWindows only exists in PowerShell 7+; Windows PowerShell 5.1 (the office
+# PC's scheduled task) has no such variable and is always Windows.
+$OnWindows = ($PSVersionTable.PSVersion.Major -lt 6) -or $IsWindows
+# WIC (Windows-only) decodes photos on Windows; on Linux ImageMagick does the
+# same job — see Convert-PhotoToWebJpg.
+if ($OnWindows) { Add-Type -AssemblyName PresentationCore }
 
 $ApiBase         = "http://10.20.31.50"
 $ScriptDir       = $PSScriptRoot
 $RepoRoot        = Split-Path $ScriptDir -Parent
 $CredsPath       = Join-Path $ScriptDir "sync.env"
-$OutputPath      = Join-Path $RepoRoot "assets\inventory.json"
+$OutputPath      = Join-Path $RepoRoot "assets/inventory.json"
 $LogPath         = Join-Path $ScriptDir "sync.log"
 $PhotosSourceRoot = "C:\Users\ZachZira\OneDrive - Flex Fleet Trailer Leasing (1)\City Limit Auto Shared\Trailer Photos"
-$PhotosPublicRoot = Join-Path $RepoRoot "assets\photos"
+$PhotosPublicRoot = Join-Path $RepoRoot "assets/photos"
 # Local-only cache of "what did this unit's photo folder look like last time
 # we processed it" — lets a run skip re-decoding/re-encoding photos that
 # haven't changed. Never committed (see .gitignore); safe to delete anytime,
@@ -46,6 +63,51 @@ function Write-Log($msg) {
     $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $msg"
     Write-Output $line
     Add-Content -Path $LogPath -Value $line
+}
+
+# Windows PowerShell 5.1's `Set-Content -Encoding UTF8` writes a byte-order
+# mark plus a trailing newline; PowerShell 7's writes neither. Spelled out here
+# so every generated file comes out byte-identical no matter which one ran
+# the sync (otherwise moving machines would rewrite every page in one commit).
+function Write-Utf8Bom($Path, $Value) {
+    $text = (@($Value) -join [Environment]::NewLine) + [Environment]::NewLine
+    [System.IO.File]::WriteAllText($Path, $text, (New-Object System.Text.UTF8Encoding($true)))
+}
+
+# Same idea for JSON: Windows PowerShell 5.1 escapes the characters
+# apostrophe, less-than, greater-than and ampersand as unicode escapes
+# (backslash-u0027, -u003c, -u003e, -u0026) and indents in its own odd style;
+# PowerShell 7 does neither. Both
+# are valid JSON and the site reads them identically, but git sees every page
+# and inventory.json as "changed" when the sync moves between machines. These
+# two helpers make PowerShell 7 write exactly what 5.1 writes (and do nothing
+# at all on 5.1, so the office PC's output is untouched).
+function Convert-JsonLikeWinPS($text) {
+    if ($PSVersionTable.PSVersion.Major -lt 6) { return $text }
+    $bs = [string][char]92   # a backslash, used to spell out the unicode escapes below
+    return $text.Replace("'", ($bs + 'u0027')).Replace('<', ($bs + 'u003c')).Replace('>', ($bs + 'u003e')).Replace('&', ($bs + 'u0026'))
+}
+function ConvertTo-InventoryJson($items) {
+    if ($PSVersionTable.PSVersion.Major -lt 6) { return (ConvertTo-Json -InputObject $items -Depth 5) }
+    $nl = [Environment]::NewLine
+    $scalar = { param($v) Convert-JsonLikeWinPS (ConvertTo-Json -InputObject $v -Compress) }
+    $records = foreach ($item in $items) {
+        $lines = foreach ($key in $item.Keys) {
+            $v = $item[$key]
+            $head = '        "{0}":  ' -f $key
+            if ($v -is [System.Collections.IEnumerable] -and $v -isnot [string]) {
+                $elems = @($v)
+                $open = $head + '[' + $nl
+                $close = (' ' * $head.Length) + ']'
+                if ($elems.Count -eq 0) { $open + $nl + $close }
+                else { $open + (($elems | ForEach-Object { (' ' * ($head.Length + 4)) + (& $scalar $_) }) -join (',' + $nl)) + $nl + $close }
+            } else {
+                $head + (& $scalar $v)
+            }
+        }
+        '    {' + $nl + ($lines -join (',' + $nl)) + $nl + '    }'
+    }
+    return '[' + $nl + ($records -join (',' + $nl)) + $nl + ']'
 }
 
 # Keep sync.log from growing forever — it's appended to on every run
@@ -71,6 +133,17 @@ try {
     }
     if (-not $creds.CL_IDENTIFIER -or -not $creds.CL_PASSWORD) {
         Write-Log "ERROR: sync.env is missing CL_IDENTIFIER or CL_PASSWORD."
+        exit 1
+    }
+    # Optional overrides (the Linux server sets both; the office PC uses the
+    # defaults above).
+    if ($creds.API_BASE) { $ApiBase = $creds.API_BASE.TrimEnd('/') }
+    if ($creds.PHOTOS_SOURCE_ROOT) { $PhotosSourceRoot = $creds.PHOTOS_SOURCE_ROOT }
+    # Fail closed: with no photo folder (OneDrive signed out, photo copy failed,
+    # wrong path) every unit would be published WITHOUT photos. Stopping leaves
+    # the site as it was — stale, but not broken.
+    if (-not (Test-Path $PhotosSourceRoot) -or @(Get-ChildItem $PhotosSourceRoot -Directory).Count -eq 0) {
+        Write-Log "ERROR: photo source folder missing or empty ($PhotosSourceRoot) — stopping so the site isn't published without photos."
         exit 1
     }
 
@@ -317,7 +390,7 @@ try {
                 url = $pageUrl
             }
         }
-        $productSchemaJson = ConvertTo-Json -InputObject $productSchema -Depth 6 -Compress
+        $productSchemaJson = Convert-JsonLikeWinPS (ConvertTo-Json -InputObject $productSchema -Depth 6 -Compress)
 
         $breadcrumbSchema = [ordered]@{
             "@context" = "https://schema.org"
@@ -328,7 +401,7 @@ try {
                 [ordered]@{ "@type" = "ListItem"; position = 3; name = $titleCore; item = $pageUrl }
             )
         }
-        $breadcrumbSchemaJson = ConvertTo-Json -InputObject $breadcrumbSchema -Depth 6 -Compress
+        $breadcrumbSchemaJson = Convert-JsonLikeWinPS (ConvertTo-Json -InputObject $breadcrumbSchema -Depth 6 -Compress)
 
         # ---- Photos ----
         if ($photos.Count -gt 0) {
@@ -606,6 +679,16 @@ $productSchemaJson
     }
     $photoCacheChanged = $false
     function Convert-PhotoToWebJpg($srcPath, $destPath, $maxWidth = 1600, $quality = 82) {
+        if (-not $OnWindows) {
+            # Linux: ImageMagick (with HEIC support) does what WIC does below —
+            # first frame only, EXIF rotation applied, shrunk to $maxWidth if
+            # wider (never enlarged), re-encoded as JPEG with metadata (incl.
+            # GPS) stripped.
+            $magick = if (Get-Command magick -ErrorAction SilentlyContinue) { "magick" } else { "convert" }
+            & $magick "${srcPath}[0]" -auto-orient -resize "${maxWidth}x>" -strip -quality $quality $destPath
+            if ($LASTEXITCODE -ne 0) { throw "ImageMagick failed (exit $LASTEXITCODE) converting '$srcPath'" }
+            return
+        }
         $uri = New-Object System.Uri($srcPath)
         $decoder = [System.Windows.Media.Imaging.BitmapDecoder]::Create($uri, [System.Windows.Media.Imaging.BitmapCreateOptions]::None, [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
         $frame = $decoder.Frames[0]
@@ -688,13 +771,20 @@ $productSchemaJson
         $destFolder = Join-Path $PhotosPublicRoot $unitNumber
         $expectedCount = $files.Count
 
-        if ($photoCache.ContainsKey($vin) -and $photoCache[$vin] -eq $signature -and (Test-Path $destFolder)) {
+        # One-time cutover aid (CL_ADOPT_EXISTING_PHOTOS=1): a brand-new machine
+        # has no photo-cache.json, so it would re-encode every photo and
+        # republish the lot. With this on, a unit whose published folder already
+        # holds the right number of photos is taken as up to date and recorded.
+        $adopt = ($env:CL_ADOPT_EXISTING_PHOTOS -eq "1") -and -not $photoCache.ContainsKey($vin)
+
+        if ((($photoCache.ContainsKey($vin) -and $photoCache[$vin] -eq $signature) -or $adopt) -and (Test-Path $destFolder)) {
             # Numeric sort, not alphabetical — filenames are "1.jpg".."N.jpg",
             # and a plain string sort would order them 1, 10, 2, 3… which
             # doesn't match the fresh-encode path and would spuriously flag
             # a 10+-photo unit as "changed" on every subsequent run.
             $existing = @(Get-ChildItem $destFolder -File -Filter "*.jpg" | Sort-Object { [int]$_.BaseName })
             if ($existing.Count -eq $expectedCount) {
+                if ($adopt) { $photoCache[$vin] = $signature; $script:photoCacheChanged = $true }
                 foreach ($x in $existing) { Ensure-PhotoThumb $x.FullName (Join-Path $destFolder "t") }
                 return @($existing | ForEach-Object { "/assets/photos/$unitNumber/$($_.Name)" })
             }
@@ -763,8 +853,8 @@ $productSchemaJson
     # piped, producing a bare {...} object instead of [{...}]. Passing via
     # -InputObject (not the pipeline) avoids that; the Count -eq 0 case is
     # handled explicitly since ConvertTo-Json on an empty array returns "".
-    $json = if ($publicItems.Count -eq 0) { "[]" } else { ConvertTo-Json -InputObject $publicItems -Depth 5 }
-    Set-Content -Path $OutputPath -Value $json -Encoding UTF8
+    $json = if ($publicItems.Count -eq 0) { "[]" } else { ConvertTo-InventoryJson $publicItems }
+    Write-Utf8Bom $OutputPath $json
     $photoCount = ($publicItems | ForEach-Object { $_.photos.Count } | Measure-Object -Sum).Sum
     # @(...) wrapper matters here too: a single match would otherwise come
     # back unwrapped, and .Count on a lone hashtable means "number of keys",
@@ -777,14 +867,14 @@ $productSchemaJson
     # Only rewritten when something actually changed, same spirit as the
     # inventory JSON itself.
     if ($photoCacheChanged) {
-        $photoCache | ConvertTo-Json -Depth 3 | Set-Content -Path $PhotoCachePath -Encoding UTF8
+        Write-Utf8Bom $PhotoCachePath ($photoCache | ConvertTo-Json -Depth 3)
         Write-Log "Updated photo-cache.json ($($photoCache.Count) unit(s) tracked)."
     }
 
     # Persist the sold-date cache the same way — only rewritten when a VIN
     # was newly marked Sold, un-sold, or aged out of the retention window.
     if ($soldCacheChanged) {
-        $soldCache | ConvertTo-Json -Depth 3 | Set-Content -Path $SoldCachePath -Encoding UTF8
+        Write-Utf8Bom $SoldCachePath ($soldCache | ConvertTo-Json -Depth 3)
         Write-Log "Updated sold-cache.json ($($soldCache.Count) unit(s) tracked)."
     }
 
@@ -795,7 +885,7 @@ $productSchemaJson
     # already safely wrote inventory.json/photos — a skipped unit just keeps
     # whatever page (if any) it had from the last successful run.
     $UnitPagesRoot = Join-Path $RepoRoot "inventory"
-    $UnitPagesRootEs = Join-Path $RepoRoot "es\inventory"
+    $UnitPagesRootEs = Join-Path $RepoRoot "es/inventory"
     New-Item -ItemType Directory -Force -Path $UnitPagesRoot | Out-Null
     New-Item -ItemType Directory -Force -Path $UnitPagesRootEs | Out-Null
 
@@ -806,9 +896,9 @@ $productSchemaJson
         try {
             $fileName = "$($item.slug).html"
             $enHtml = New-UnitPageHtml -item $item -lang "en"
-            Set-Content -Path (Join-Path $UnitPagesRoot $fileName) -Value $enHtml -Encoding UTF8
+            Write-Utf8Bom (Join-Path $UnitPagesRoot $fileName) $enHtml
             $esHtml = New-UnitPageHtml -item $item -lang "es"
-            Set-Content -Path (Join-Path $UnitPagesRootEs $fileName) -Value $esHtml -Encoding UTF8
+            Write-Utf8Bom (Join-Path $UnitPagesRootEs $fileName) $esHtml
             $expectedFiles[$fileName] = $true
             $pagesWritten++
         } catch {
@@ -907,7 +997,9 @@ $($sitemapEntries -join "`n")
     $ErrorActionPreference = "Continue"
     try {
         $isRepo = (git rev-parse --is-inside-work-tree 2>$null)
-        if ($LASTEXITCODE -eq 0 -and $isRepo -eq "true") {
+        if ($env:CL_NO_PUSH -eq "1") {
+            Write-Log "CL_NO_PUSH=1 - files written locally for review; nothing committed or pushed."
+        } elseif ($LASTEXITCODE -eq 0 -and $isRepo -eq "true") {
             git add "assets/inventory.json" "assets/photos" "inventory" "es/inventory" "sitemap.xml" | Out-Null
             # Scoped to just the paths this script manages — a repo-wide
             # `git status` would also pick up unrelated in-progress edits

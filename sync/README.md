@@ -87,3 +87,15 @@ This script also generates, on every run:
   sitemap on purpose, though their page keeps working). A manual edit to
   `sitemap.xml` will be silently overwritten on the next run — change the
   `$staticSitemapPages` array in `sync-inventory.ps1` instead.
+
+## Running on the Linux office server instead
+
+The same `sync-inventory.ps1` also runs on Linux under PowerShell 7 (ImageMagick does the
+photo resizing there instead of Windows' WIC), and produces byte-for-byte the same pages
+and `inventory.json` as the Windows version. Optional settings it reads from `sync.env`:
+`API_BASE` (sales system address) and `PHOTOS_SOURCE_ROOT` (the folder of staff photos).
+A ready-made installer for Debian/Ubuntu servers (hourly timer, OneDrive photo copy,
+GitHub deploy key) is kept separately as the "server kit" — ask Zach for it.
+
+On either machine, if the staff-photo folder is missing or empty the script now stops with
+an error instead of publishing the inventory without photos.

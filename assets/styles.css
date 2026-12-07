@@ -150,6 +150,9 @@ a.hero-contact-item, span.hero-contact-item{
   padding:8px 14px;border:1px solid rgba(255,255,255,0.22);
 }
 a.hero-contact-item:hover{border-color:var(--blue);color:var(--blue);}
+/* The address is too long for one line on a narrow phone — let it wrap
+   instead of running off the edge of the screen. */
+span.hero-contact-item{white-space:normal;max-width:100%;}
 .hero-contact-icon{width:14px;height:14px;flex-shrink:0;color:var(--blue);}
 /* Copies the address instead of just displaying it — see wireAddressCopy in
    site.js. A small icon-only button right next to the text, not a separate
@@ -609,6 +612,14 @@ footer{background:var(--asphalt-2);color:var(--paper-dim);padding:48px 0 28px;}
   padding:14px 20px;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;cursor:pointer;
 }
 .lightbox-info-share:hover,.lightbox-info-btn:hover,.lightbox-info-apply:hover{background:transparent;color:var(--blue);}
+/* Three buttons don't fit a phone at full padding — tighten them rather than
+   let the last one run off the edge, and wrap on the very narrowest screens. */
+@media (max-width:480px){
+  .lightbox-info-actions{gap:8px;flex-wrap:wrap;}
+  .lightbox-info-share,.lightbox-info-btn,.lightbox-info-apply{
+    flex:1 1 auto;padding:13px 6px;font-size:12px;letter-spacing:0.02em;
+  }
+}
 /* Once the sheet is open, Inquire already did its job — hiding it avoids
    leaving a button just sitting there with no clear purpose. Share stays
    (still useful with the form open) and expands to fill the row. */
@@ -713,6 +724,17 @@ footer{background:var(--asphalt-2);color:var(--paper-dim);padding:48px 0 28px;}
     width:440px;flex-shrink:0;position:sticky;top:20px;align-self:flex-start;
   }
   .lightbox-embed .lightbox-sheet{border-left:1px solid var(--steel);}
+}
+/* Stacked (phone) layout: price, details and the Inquire button come before
+   the photos, not after a dozen of them. display:contents dissolves the two
+   sheet wrappers so the details block can be ordered above the photos while
+   the calculator and form stay below. */
+@media (max-width:860px){
+  .lightbox-embed .lightbox-sheet-wrap,
+  .lightbox-embed .lightbox-sheet{display:contents;}
+  .lightbox-embed .lightbox-sheet-handle{display:none;}
+  .lightbox-embed .lightbox-info-peek{order:-1;background:var(--asphalt-2);border-bottom:1px solid var(--steel);padding-top:18px;}
+  .lightbox-embed .lightbox-info-form-wrap{background:var(--asphalt-2);}
 }
 
 @media (max-width:860px){

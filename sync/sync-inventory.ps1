@@ -49,19 +49,22 @@ $PhotosPublicRoot = Join-Path $RepoRoot "assets/photos"
 # haven't changed. Never committed (see .gitignore); safe to delete anytime,
 # it just costs one slow full-reprocess run to rebuild.
 $PhotoCachePath = Join-Path $ScriptDir "photo-cache.json"
-# Local-only cache of "when did this VIN first show up as Sold" — the source
-# API has no sold-date field, so this is the only record of it. Lets a Sold
-# unit stay published (marked Sold) for a few weeks after the sale so a link
-# already sent out (e.g. to a lender financing the deal) keeps working,
-# without it lingering in the site's main inventory grid forever. Never
-# committed (see .gitignore); safe to delete anytime — worst case, currently
-# Sold units just drop off a run early instead of finishing out their window.
+# Record of "when did this VIN first show up as Sold" — the source API has no
+# sold-date field, so this is the only record of it. Lets a Sold unit stay
+# published (marked Sold) for a few weeks after the sale so a link already sent
+# out (e.g. to a lender financing the deal) keeps working, without it lingering
+# on the site forever. Committed to the repo so it follows the sync to whatever
+# machine runs it. Do NOT delete it: every unit already sold would look newly
+# sold and reappear for another full window.
 $SoldCachePath = Join-Path $ScriptDir "sold-cache.json"
 $SoldRetentionDays = 21
 
 function Write-Log($msg) {
     $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $msg"
-    Write-Output $line
+    # Write-Host, not Write-Output: output from here would be swept into the
+    # return value of whichever function was logging (a failed photo's warning
+    # once got published as that unit's "photo").
+    Write-Host $line
     Add-Content -Path $LogPath -Value $line
 }
 
@@ -211,13 +214,10 @@ try {
         }
     }
 
-    # Drop anything past the retention window from the cache so it doesn't
-    # grow forever — it'll just get re-added if the unit is ever sold again.
-    $staleVins = @($soldCache.Keys | Where-Object { -not (IsRecentlySold $_) })
-    foreach ($vin in $staleVins) {
-        $soldCache.Remove($vin)
-        $soldCacheChanged = $true
-    }
+    # Entries past the retention window are deliberately KEPT. The source system
+    # goes on reporting the unit as Sold, so forgetting its date would make the
+    # next run treat it as newly sold and publish it for another full window,
+    # forever. An entry is only cleared above, when the unit stops being Sold.
 
     function ToTitleCase($s) {
         if ([string]::IsNullOrWhiteSpace($s)) { return $s }
@@ -353,8 +353,10 @@ try {
         $specsParts += $suspLabel
         $specsLine = $specsParts -join ' · '
 
-        $pageTitle = if ($price -gt 0) { "$titleCore — $priceFormatted | City Limit Auto" } else { "$titleCore | City Limit Auto" }
-        $metaDesc = if ($price -gt 0) { "$titleCore $($L.forSaleIn) — $priceFormatted. $($L.viewDetails)" } else { "$titleCore $($L.forSaleIn). $($L.viewDetails)" }
+        # The unit number keeps titles unique: fleets arrive as batches of
+        # identical year/make/length/price, which would otherwise share a title.
+        $pageTitle = if ($price -gt 0) { "$titleCore #$unit — $priceFormatted | City Limit Auto" } else { "$titleCore #$unit | City Limit Auto" }
+        $metaDesc = if ($price -gt 0) { "$titleCore #$unit $($L.forSaleIn) — $priceFormatted. $($L.viewDetails)" } else { "$titleCore #$unit $($L.forSaleIn). $($L.viewDetails)" }
         $metaDesc = ($metaDesc -replace '\s+', ' ').Trim()
 
         $langPath = if ($isEs) { "/es" } else { "" }
@@ -924,6 +926,21 @@ $productSchemaJson
     }
     Write-Log "Generated $pagesWritten listing page(s) ($pagesFailed failed), removed $staleRemoved stale page(s)."
 
+    # Same cleanup for published photo folders (assets/photos/<unit>) of units no
+    # longer listed, so the site doesn't carry every sold trailer's photos
+    # forever. These are only the resized web copies; originals are in the staff
+    # photo folder. Skipped entirely if the list is empty (never "delete all").
+    if ($publicItems.Count -gt 0 -and (Test-Path $PhotosPublicRoot)) {
+        $listedUnits = @{}
+        foreach ($item in $publicItems) { $listedUnits["$($item.unit)"] = $true }
+        $photoDirsRemoved = 0
+        Get-ChildItem -Path $PhotosPublicRoot -Directory | Where-Object { -not $listedUnits.ContainsKey($_.Name) } | ForEach-Object {
+            [System.IO.Directory]::Delete($_.FullName, $true)
+            $photoDirsRemoved++
+        }
+        if ($photoDirsRemoved -gt 0) { Write-Log "Removed $photoDirsRemoved photo folder(s) for trailers no longer listed." }
+    }
+
     # ---- Regenerate sitemap.xml ----
     # Fully generated here now (supersedes the old hand-maintained file) —
     # the 12 static pages keep their own fixed lastmod (never bumped by this
@@ -1000,12 +1017,15 @@ $($sitemapEntries -join "`n")
         if ($env:CL_NO_PUSH -eq "1") {
             Write-Log "CL_NO_PUSH=1 - files written locally for review; nothing committed or pushed."
         } elseif ($LASTEXITCODE -eq 0 -and $isRepo -eq "true") {
-            git add "assets/inventory.json" "assets/photos" "inventory" "es/inventory" "sitemap.xml" | Out-Null
+            $publishPaths = @("assets/inventory.json", "assets/photos", "inventory", "es/inventory", "sitemap.xml")
+            # git rejects the whole add if a named path doesn't exist.
+            if (Test-Path $SoldCachePath) { $publishPaths += "sync/sold-cache.json" }
+            git add -- $publishPaths | Out-Null
             # Scoped to just the paths this script manages — a repo-wide
             # `git status` would also pick up unrelated in-progress edits
             # (e.g. someone editing this very script) and trigger a bogus
             # commit attempt with nothing actually staged.
-            $changes = git status --porcelain -- "assets/inventory.json" "assets/photos" "inventory" "es/inventory" "sitemap.xml"
+            $changes = git status --porcelain -- $publishPaths
             if ($changes) {
                 git commit -m "Auto-sync inventory ($($publicItems.Count) available, $photoCount photo(s))" | Out-Null
                 if ($LASTEXITCODE -eq 0) {

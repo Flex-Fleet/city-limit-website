@@ -53,7 +53,57 @@
         "suspension":  "Spring",
         "status":  "Available",
         "photos":  [
+                       "/assets/photos/547748/1.jpg",
+                       "/assets/photos/547748/2.jpg",
+                       "/assets/photos/547748/3.jpg",
+                       "/assets/photos/547748/4.jpg",
+                       "/assets/photos/547748/5.jpg",
+                       "/assets/photos/547748/6.jpg",
+                       "/assets/photos/547748/7.jpg",
+                       "/assets/photos/547748/8.jpg",
+                       "/assets/photos/547748/9.jpg",
+                       "/assets/photos/547748/10.jpg"
+                   ]
+    },
+    {
+        "unit":  "56414",
+        "slug":  "2015-utility-53ft-dry-van-plate-56414",
+        "vin":  "1UYVS2534FP089524",
+        "title":  "53\u0027 Dry Van - Plate — Utility",
+        "make":  "Utility",
+        "type":  "Dry Van - Plate",
+        "year":  2015,
+        "length":  "53\u0027",
+        "price":  13500,
+        "suspension":  "Air",
+        "status":  "Available",
+        "photos":  [
 
+                   ]
+    },
+    {
+        "unit":  "81032",
+        "slug":  "2009-wabash-53ft-dry-van-plate-81032",
+        "vin":  "1JJV532W99L257509",
+        "title":  "53\u0027 Dry Van - Plate — Wabash",
+        "make":  "Wabash",
+        "type":  "Dry Van - Plate",
+        "year":  2009,
+        "length":  "53\u0027",
+        "price":  7500,
+        "suspension":  "Spring",
+        "status":  "Available",
+        "photos":  [
+                       "/assets/photos/81032/1.jpg",
+                       "/assets/photos/81032/2.jpg",
+                       "/assets/photos/81032/3.jpg",
+                       "/assets/photos/81032/4.jpg",
+                       "/assets/photos/81032/5.jpg",
+                       "/assets/photos/81032/6.jpg",
+                       "/assets/photos/81032/7.jpg",
+                       "/assets/photos/81032/8.jpg",
+                       "/assets/photos/81032/9.jpg",
+                       "/assets/photos/81032/10.jpg"
                    ]
     },
     {
@@ -547,22 +597,6 @@
         "unit":  "80257",
         "slug":  "2009-great-dane-53ft-dry-van-plate-80257",
         "vin":  "1GRAP06229T550181",
-        "title":  "53\u0027 Dry Van - Plate — Great Dane",
-        "make":  "Great Dane",
-        "type":  "Dry Van - Plate",
-        "year":  2009,
-        "length":  "53\u0027",
-        "price":  7500,
-        "suspension":  "Spring",
-        "status":  "Sold",
-        "photos":  [
-
-                   ]
-    },
-    {
-        "unit":  "80432",
-        "slug":  "2009-great-dane-53ft-dry-van-plate-80432",
-        "vin":  "1GRAP06289K208272",
         "title":  "53\u0027 Dry Van - Plate — Great Dane",
         "make":  "Great Dane",
         "type":  "Dry Van - Plate",

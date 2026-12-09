@@ -51,7 +51,7 @@
         "length":  "53\u0027",
         "price":  7000,
         "suspension":  "Spring",
-        "status":  "Available",
+        "status":  "Pending Sale",
         "photos":  [
                        "/assets/photos/547748/1.jpg",
                        "/assets/photos/547748/2.jpg",
@@ -76,6 +76,22 @@
         "length":  "53\u0027",
         "price":  13500,
         "suspension":  "Air",
+        "status":  "Pending Sale",
+        "photos":  [
+
+                   ]
+    },
+    {
+        "unit":  "80860",
+        "slug":  "2009-wabash-53ft-dry-van-plate-80860",
+        "vin":  "1JJV532W69L257337",
+        "title":  "53\u0027 Dry Van - Plate — Wabash",
+        "make":  "Wabash",
+        "type":  "Dry Van - Plate",
+        "year":  2009,
+        "length":  "53\u0027",
+        "price":  7500,
+        "suspension":  "Spring",
         "status":  "Available",
         "photos":  [
 

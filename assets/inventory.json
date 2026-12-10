@@ -94,7 +94,16 @@
         "suspension":  "Spring",
         "status":  "Available",
         "photos":  [
-
+                       "/assets/photos/80860/1.jpg",
+                       "/assets/photos/80860/2.jpg",
+                       "/assets/photos/80860/3.jpg",
+                       "/assets/photos/80860/4.jpg",
+                       "/assets/photos/80860/5.jpg",
+                       "/assets/photos/80860/6.jpg",
+                       "/assets/photos/80860/7.jpg",
+                       "/assets/photos/80860/8.jpg",
+                       "/assets/photos/80860/9.jpg",
+                       "/assets/photos/80860/10.jpg"
                    ]
     },
     {
@@ -108,7 +117,7 @@
         "length":  "53\u0027",
         "price":  7500,
         "suspension":  "Spring",
-        "status":  "Available",
+        "status":  "Pending Sale",
         "photos":  [
                        "/assets/photos/81032/1.jpg",
                        "/assets/photos/81032/2.jpg",

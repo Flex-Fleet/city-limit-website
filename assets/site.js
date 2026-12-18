@@ -723,7 +723,7 @@ function closeHandoffModal(){
 
 function badgeClass(status){
   if(status === 'Available') return 'badge-available';
-  if(status === 'Hold') return 'badge-hold';
+  if(status === 'Hold' || status === 'Coming Soon') return 'badge-hold';
   if(status === 'Pending Sale') return 'badge-pending';
   return 'badge-sold';
 }
@@ -991,7 +991,7 @@ async function renderInventory(gridId, opts = {}){
        contact:'contact.html', financing:'/es/financing.html', apply:'Financiar →',
        share:'Compartir', copied:'¡Copiado!',
        copyPrompt:'Copie este enlace:', prevPhoto:'Foto anterior', nextPhoto:'Foto siguiente',
-       status:{Available:'Disponible', Hold:'Apartado', Sold:'Vendido', 'Pending Sale':'Venta Pendiente'}}
+       status:{Available:'Disponible', Hold:'Apartado', Sold:'Vendido', 'Pending Sale':'Venta Pendiente', 'Coming Soon':'Próximamente'}}
     : {unit:'UNIT', soon:'Photo Coming Soon', year:'Year',
        length:'Length', type:'Type', susp:'Suspension', inquire:'Inquire →',
        contact:'contact.html', financing:'/financing.html', apply:'Apply →',
@@ -1163,8 +1163,10 @@ async function renderInventory(gridId, opts = {}){
 
     // Sold units only made it this far if the checkbox above opted in, and
     // Pending Sale always shows — either way, both sink below everything
-    // actually for sale so shoppers see available inventory first.
-    filtered.sort((a, b) => (isSpokenFor(a.status) ? 1 : 0) - (isSpokenFor(b.status) ? 1 : 0));
+    // actually for sale so shoppers see available inventory first. Coming
+    // Soon (not ready to sell yet) sits between the two.
+    const rank = s => isSpokenFor(s) ? 2 : s === 'Coming Soon' ? 1 : 0;
+    filtered.sort((a, b) => rank(a.status) - rank(b.status));
 
     const matchCount = filtered.length;
     filtered = filtered.slice(0, limit);

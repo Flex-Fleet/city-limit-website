@@ -472,6 +472,31 @@
                    ]
     },
     {
+        "unit":  "48314",
+        "slug":  "2015-utility-53ft-dry-van-plate-48314",
+        "vin":  "1UYVS2531FG088220",
+        "title":  "53\u0027 Dry Van - Plate — Utility",
+        "make":  "Utility",
+        "type":  "Dry Van - Plate",
+        "year":  2015,
+        "length":  "53\u0027",
+        "price":  13500,
+        "suspension":  "Air",
+        "status":  "Sold",
+        "photos":  [
+                       "/assets/photos/48314/1.jpg",
+                       "/assets/photos/48314/2.jpg",
+                       "/assets/photos/48314/3.jpg",
+                       "/assets/photos/48314/4.jpg",
+                       "/assets/photos/48314/5.jpg",
+                       "/assets/photos/48314/6.jpg",
+                       "/assets/photos/48314/7.jpg",
+                       "/assets/photos/48314/8.jpg",
+                       "/assets/photos/48314/9.jpg",
+                       "/assets/photos/48314/10.jpg"
+                   ]
+    },
+    {
         "unit":  "50313",
         "slug":  "2014-utility-53ft-dry-van-plate-50313",
         "vin":  "1UYVS2533EG766643",
@@ -481,6 +506,63 @@
         "year":  2014,
         "length":  "53\u0027",
         "price":  12500,
+        "suspension":  "Air",
+        "status":  "Sold",
+        "photos":  [
+
+                   ]
+    },
+    {
+        "unit":  "547664",
+        "slug":  "2008-wabash-53ft-dry-van-plate-547664",
+        "vin":  "1JJV532WX8L207815",
+        "title":  "53\u0027 Dry Van - Plate — Wabash",
+        "make":  "Wabash",
+        "type":  "Dry Van - Plate",
+        "year":  2008,
+        "length":  "53\u0027",
+        "price":  7000,
+        "suspension":  "Spring",
+        "status":  "Sold",
+        "photos":  [
+
+                   ]
+    },
+    {
+        "unit":  "547748",
+        "slug":  "2008-wabash-53ft-dry-van-plate-547748",
+        "vin":  "1JJV532W98L207899",
+        "title":  "53\u0027 Dry Van - Plate — Wabash",
+        "make":  "Wabash",
+        "type":  "Dry Van - Plate",
+        "year":  2008,
+        "length":  "53\u0027",
+        "price":  7000,
+        "suspension":  "Spring",
+        "status":  "Sold",
+        "photos":  [
+                       "/assets/photos/547748/1.jpg",
+                       "/assets/photos/547748/2.jpg",
+                       "/assets/photos/547748/3.jpg",
+                       "/assets/photos/547748/4.jpg",
+                       "/assets/photos/547748/5.jpg",
+                       "/assets/photos/547748/6.jpg",
+                       "/assets/photos/547748/7.jpg",
+                       "/assets/photos/547748/8.jpg",
+                       "/assets/photos/547748/9.jpg",
+                       "/assets/photos/547748/10.jpg"
+                   ]
+    },
+    {
+        "unit":  "56414",
+        "slug":  "2015-utility-53ft-dry-van-plate-56414",
+        "vin":  "1UYVS2534FP089524",
+        "title":  "53\u0027 Dry Van - Plate — Utility",
+        "make":  "Utility",
+        "type":  "Dry Van - Plate",
+        "year":  2015,
+        "length":  "53\u0027",
+        "price":  13500,
         "suspension":  "Air",
         "status":  "Sold",
         "photos":  [

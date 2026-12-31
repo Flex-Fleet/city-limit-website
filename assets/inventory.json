@@ -296,6 +296,31 @@
                    ]
     },
     {
+        "unit":  "118517",
+        "slug":  "2011-wabash-53ft-dry-van-plate-118517",
+        "vin":  "1JJV532D7BL473556",
+        "title":  "53\u0027 Dry Van - Plate — Wabash",
+        "make":  "Wabash",
+        "type":  "Dry Van - Plate",
+        "year":  2011,
+        "length":  "53\u0027",
+        "price":  8000,
+        "suspension":  "Spring",
+        "status":  "Sold",
+        "photos":  [
+                       "/assets/photos/118517/1.jpg",
+                       "/assets/photos/118517/2.jpg",
+                       "/assets/photos/118517/3.jpg",
+                       "/assets/photos/118517/4.jpg",
+                       "/assets/photos/118517/5.jpg",
+                       "/assets/photos/118517/6.jpg",
+                       "/assets/photos/118517/7.jpg",
+                       "/assets/photos/118517/8.jpg",
+                       "/assets/photos/118517/9.jpg",
+                       "/assets/photos/118517/10.jpg"
+                   ]
+    },
+    {
         "unit":  "141437",
         "slug":  "2011-wabash-53ft-dry-van-plate-141437",
         "vin":  "1JJV532D9BL375077",
